@@ -121,22 +121,24 @@ test_that(".ground_surface_temp is vectorised and propagates NA", {
 # generate_twl(): surface argument and end-to-end behaviour
 # ---------------------------------------------------------------------------
 # 2026-12-03 17:00 Sydney (AEDT) at lat -33.73, lon 150.61: zenith ~54 deg.
+# generate_twl() returns a units object; drop units for numeric comparisons.
 afternoon_twl <- function(direct = 600, diffuse = 130, ...) {
-  generate_twl(
+  units::drop_units(generate_twl(
     datetime = as.POSIXct("2026-12-03 17:00:00", tz = "Australia/Sydney"),
     latitude = -33.73, longitude = 150.61,
     temp = 37, RH = 20, wind_speed = 3.6, wind_height = 10,
     direct_solar = direct, diffuse_solar = diffuse, pressure = 987,
     verbose = FALSE, ...
-  )
+  ))
 }
 
-test_that("the end-to-end scenario has the intended zenith (45-55 degrees)", {
+test_that("the end-to-end scenario has the intended zenith (50-62 degrees)", {
   z <- calculate_solar_position(
     as.POSIXct("2026-12-03 17:00:00", tz = "Australia/Sydney"), -33.73, 150.61
   )$zenith
-  expect_gte(z, 45)
-  expect_lte(z, 55)
+  # The package gives ~56.2 deg at exactly 17:00 (~54 was a mid-hour estimate).
+  expect_gte(z, 50)
+  expect_lte(z, 62)
 })
 
 test_that("generate_twl accepts surface names and ground_surface objects", {

@@ -87,13 +87,20 @@ test_that("same horizontal direct heats the globe more at a higher zenith", {
   expect_gt(tg_80b, tg_0b)
 })
 
-test_that("a fixed DNI gives (nearly) the same direct heating at any zenith", {
-  # With direct_solar = DNI*cos z the beam term is constant; only the ground
-  # terms move with S_h.  Compare against diffuse-free, same-DNI at 0 and 60:
-  # beam 0.25*0.95*600 = 142.5 at both; ground differs a little, so allow 1.5 K.
-  tg_0  <- solve_globe_temp(35, 1.5, 600, 0, zenith = 0)
-  tg_60 <- solve_globe_temp(35, 1.5, 600 * cos(60 * pi / 180), 0, zenith = 60)
-  expect_lt(abs(tg_0 - tg_60), 1.5)
+test_that("the beam is absorbed as 0.25*a*DNI (cross-section), not as diffuse", {
+  # Same horizontal total S_h on both sides, so the ground temperature and the
+  # ground-reflected term are identical; only the sky/beam term differs.
+  # Beam at zenith z, horizontal direct d: 0.25*0.95*d/cos z.
+  # Same d supplied as diffuse: 0.5*0.95*d.
+  # Their difference is 0.95*d*(0.25/cos z - 0.5): zero at z = 60, positive
+  # for z > 60, negative for z < 60.  Under the old behaviour (DNI*cos z, so
+  # 0.25*0.95*d*cos z with DNI = d) the beam would never exceed the diffuse
+  # case at z = 60 or beyond, so this ordering would fail.
+  tg_beam <- function(z) solve_globe_temp(35, 1.5, 400, 0, zenith = z)
+  tg_diff <- function(z) solve_globe_temp(35, 1.5, 0, 400, zenith = z)
+  expect_lt(tg_beam(30), tg_diff(30))
+  expect_equal(tg_beam(60), tg_diff(60), tolerance = 0.05)
+  expect_gt(tg_beam(75), tg_diff(75))
 })
 
 test_that("calculate_globe_temp agrees with solve_globe_temp on the new direct term", {
