@@ -401,12 +401,9 @@ generate_twl <- function(datetime,
     verbose = verbose, surface = surface
   )
 
-  # Mean radiant temperature from globe temperature — ISO 7726 formula.
-  # For a 150 mm black globe (emissivity 0.95):
-  #   trad = ((Tg+273.15)^4 + 1.1e8 * V^0.6 / (emiss * D^0.4) * (Tg - ta))^0.25 - 273.15
-  # where D = 0.15 m, emiss = 0.95, V = wind speed (m/s), ta = air temp (°C).
-  trad <- ((globe_temp + 273.15)^4 +
-    (1.1e8 / (0.95 * 0.15^0.4)) * wind_speed^0.6 * (globe_temp - temp))^0.25 - 273.15
+  # Mean radiant temperature: inversion of the globe heat balance, using the
+  # same convective coefficient as the globe solve.
+  trad <- .mean_radiant_temp(globe_temp, temp, wind_speed)
 
   # Psychrometric calculations
   if (verbose) cli_alert("Calculating psychrometric variables...")
