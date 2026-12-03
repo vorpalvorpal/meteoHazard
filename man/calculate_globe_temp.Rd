@@ -10,8 +10,9 @@ calculate_globe_temp(
   direct_solar,
   diffuse_solar,
   zenith,
-  albedo = 0.12,
-  verbose = FALSE
+  albedo = NULL,
+  verbose = FALSE,
+  surface = ground_surface()
 )
 }
 \arguments{
@@ -25,9 +26,12 @@ calculate_globe_temp(
 
 \item{zenith}{Solar zenith angle in degrees.}
 
-\item{albedo}{Ground albedo (0--1). Default 0.12 for asphalt.}
+\item{albedo}{Ground albedo (0--1). \code{NULL} (default) uses the albedo of
+\code{surface}; otherwise it overrides it.}
 
 \item{verbose}{If \code{TRUE}, pass observation index to solver for warnings.}
+
+\item{surface}{A \code{\link[=ground_surface]{ground_surface()}} object.}
 }
 \value{
 Numeric vector of globe temperatures in degrees Celsius.

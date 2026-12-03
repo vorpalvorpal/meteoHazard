@@ -1,3 +1,21 @@
+# meteoHazard 0.5.0
+
+## Globe temperature: direct beam and ground surface
+
+* **Bug fix.** `generate_twl()` treats `direct_solar` as direct radiation on a
+  horizontal plane. The globe now absorbs `0.25 * a * DNI` with
+  `DNI = direct_solar / cos(zenith)` (cos z floored at cos 85 degrees, DNI
+  capped at 1361 W/m^2, zero at or below the horizon). Previously the code
+  multiplied by cos z, giving DNI * cos^2 z and undercounting the beam.
+  Reflected ground shortwave now uses the horizontal total directly.
+* New `ground_surface()` (types `"asphalt"` and `"bare_soil"`) and a
+  `surface` argument to `generate_twl()`. The ground temperature now comes
+  from a surface energy balance instead of `temp + 5 * S/1000`, and the globe
+  sees the surface's own emission plus reflected sky below.
+* `albedo` now defaults to `NULL` (use the surface's albedo); a value still
+  overrides it.
+* Behaviour change: TWL values differ from 0.4.0, lower in afternoon sun.
+
 # meteoHazard 0.4.0
 
 Robustness for real forecast feeds (one missing hour, component-only

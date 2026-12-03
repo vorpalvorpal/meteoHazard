@@ -54,7 +54,12 @@
 #' @param wet_bulb Natural (unventilated) wet bulb temperature in degrees
 #'   Celsius, or `NULL` (the default) to estimate it from `temp`, `RH`,
 #'   `pressure`, `wind_speed`, and `globe_temp`.
-#' @param albedo Ground albedo (0--1). Default 0.12 for asphalt.
+#' @param albedo Ground albedo (0--1). `NULL` (default) uses the albedo of
+#'   `surface`; a number overrides it.
+#' @param surface Ground surface: `"asphalt"` (default), `"bare_soil"`, or a
+#'   [ground_surface()] object. Sets the albedo, emissivity and ground heat
+#'   flux fraction used for the ground surface temperature and the globe's
+#'   long- and short-wave exchange with the ground.
 #' @param Icl Intrinsic clothing thermal resistance in clo. Default 0.6.
 #' @param icl Clothing vapour permeation efficiency (0--1). Default 0.45.
 #' @param max_core_temp Maximum acceptable core temperature in degrees Celsius.
@@ -128,7 +133,8 @@ generate_twl <- function(datetime,
                          diffuse_solar = NULL,
                          pressure = NULL,
                          wet_bulb = NULL,
-                         albedo = 0.12,
+                         albedo = NULL,
+                         surface = "asphalt",
                          Icl = 0.6,
                          icl = 0.45,
                          max_core_temp = 38.2,
@@ -238,10 +244,11 @@ generate_twl <- function(datetime,
   # Scalar parameters. The is.na() guard comes before the range comparison so a
   # missing value yields the classed error rather than R's "missing value where
   # TRUE/FALSE needed".
-  if (!is.numeric(albedo) || length(albedo) != 1L || is.na(albedo) ||
-    albedo < 0 || albedo > 1) {
+  if (!is.null(albedo) && (!is.numeric(albedo) || length(albedo) != 1L ||
+    is.na(albedo) || albedo < 0 || albedo > 1)) {
     cli::cli_abort("`albedo` must be a single numeric value in [0, 1].", class = "meteoHazard_input_error")
   }
+  surface <- .as_ground_surface(surface)
   if (!is.numeric(icl) || length(icl) != 1L || is.na(icl) || icl < 0 || icl > 1) {
     cli::cli_abort("`icl` must be a single numeric value in [0, 1].", class = "meteoHazard_input_error")
   }
@@ -391,7 +398,7 @@ generate_twl <- function(datetime,
   globe_temp <- calculate_globe_temp(
     temp, wind_speed, direct_solar, diffuse_solar,
     solar_pos$zenith, albedo,
-    verbose = verbose
+    verbose = verbose, surface = surface
   )
 
   # Mean radiant temperature from globe temperature — ISO 7726 formula.
