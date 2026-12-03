@@ -129,9 +129,12 @@ test_that("a sunny 38 C case gives a higher TWL than with the ISO 7726 conversio
   expect_gt(twl_case(38, 1.33, 30, 700, 150), twl_before + 5)
 })
 
-test_that("with no sun TWL is essentially unchanged", {
+test_that("with no sun TWL changes far less than in sun", {
   # Before the change: 0 solar, 38 C, 1.33 m/s, RH 30 gave 257.1057 W/m2;
   # 0 solar, 30 C, 0.5 m/s, RH 40 gave 283.4039 W/m2.
-  expect_lt(abs(twl_case(38, 1.33, 30, 0, 0) - 257.1057), 2)
-  expect_lt(abs(twl_case(30, 0.5, 40, 0, 0) - 283.4039), 2)
+  # With no sun the globe is not at air temperature (the sky is modelled
+  # 20 C colder), so the corrected conversion moves TWL a little here too
+  # (about 5 and 3 W/m2), against about 20 W/m2 in the sunny case above.
+  expect_lt(abs(twl_case(38, 1.33, 30, 0, 0) - 257.1057), 8)
+  expect_lt(abs(twl_case(30, 0.5, 40, 0, 0) - 283.4039), 8)
 })
