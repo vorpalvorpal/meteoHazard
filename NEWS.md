@@ -1,3 +1,13 @@
+# meteoHazard 0.5.1
+
+* **Bug fix.** Mean radiant temperature is now the inversion of the globe's own
+  heat balance, `Tmrt^4 = Tg^4 + hc / (eps sigma) * (Tg - Ta)`, using the same
+  convective coefficient as the globe solve (new internal
+  `.globe_convection_coef()` and `.mean_radiant_temp()`). The ISO 7726
+  forced-convection formula implied a larger coefficient (about 16 vs 12
+  W/m^2K at 1.33 m/s), overstating MRT by 5-6 degrees C in sunny conditions
+  and making TWL too low (about 15 W/m^2 in a sunny 38 degrees C case).
+
 # meteoHazard 0.5.0
 
 ## Globe temperature: direct beam and ground surface

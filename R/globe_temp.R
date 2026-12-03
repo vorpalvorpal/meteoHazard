@@ -1,3 +1,40 @@
+#' Convective heat transfer coefficient of the modelled globe
+#'
+#' Sphere correlation `Nu = 2 + 0.6 Re^0.5 Pr^0.33` (Kuehn & Goldstein),
+#' `hc = Nu * k / D`, with wind floored at 0.2 m/s. Shared by
+#' [solve_globe_temp()] and `.mean_radiant_temp()` so the two stay consistent.
+#'
+#' @param wind_speed Wind speed in m/s (vectorised).
+#' @return Coefficient in W/(m^2 K).
+#' @keywords internal
+.globe_convection_coef <- function(wind_speed) {
+  D <- TWL_CONSTANTS$GLOBE_DIAMETER
+  wind_speed <- pmax(wind_speed, 0.2)
+  Re <- wind_speed * D / TWL_CONSTANTS$AIR_KINEMATIC_VISCOSITY
+  Pr <- 0.71
+  Nu <- 2 + 0.6 * sqrt(Re) * Pr^0.33
+  # Air thermal conductivity 0.028 W/(m K): Brake 2001, Whillier Table 1 / BB p.470
+  Nu * TWL_CONSTANTS$AIR_THERMAL_CONDUCTIVITY / D
+}
+
+#' Mean radiant temperature from globe temperature
+#'
+#' Inverts the globe's own heat balance with the same convective coefficient
+#' the globe solve used: `Tmrt^4 = Tg^4 + hc / (eps sigma) * (Tg - Ta)`
+#' (kelvin in the fourth powers).
+#'
+#' @param globe_temp Globe temperature in degrees Celsius.
+#' @param temp Air temperature in degrees Celsius.
+#' @param wind_speed Wind speed in m/s.
+#' @return Mean radiant temperature in degrees Celsius; `NA` in gives `NA` out.
+#' @keywords internal
+.mean_radiant_temp <- function(globe_temp, temp, wind_speed) {
+  k <- TWL_CONSTANTS$ABS_ZERO
+  eps_sigma <- TWL_CONSTANTS$GLOBE_EMISSIVITY * TWL_CONSTANTS$STEFAN_BOLTZMANN
+  tg_k <- globe_temp + k
+  (tg_k^4 + .globe_convection_coef(wind_speed) / eps_sigma * (globe_temp - temp))^0.25 - k
+}
+
 #' Solve globe temperature for a single observation
 #'
 #' Uses Newton's method to find the equilibrium globe temperature by
@@ -29,14 +66,7 @@ solve_globe_temp <- function(temp, wind_speed, direct_solar, diffuse_solar,
   # Ensure minimum wind speed
   wind_speed <- max(wind_speed, 0.2)
 
-  # Convective heat transfer coefficient for sphere (Kuehn & Goldstein)
-  # Nu = 2 + 0.6 * Re^0.5 * Pr^0.33
-  Re <- wind_speed * GLOBE_DIAMETER / TWL_CONSTANTS$AIR_KINEMATIC_VISCOSITY
-  Pr <- 0.71
-  Nu <- 2 + 0.6 * sqrt(Re) * Pr^0.33
-  # Air thermal conductivity 0.028 W/(m·K): Brake 2001, Whillier Table 1 / BB p.470
-  # Shared with the natural wet-bulb solver via TWL_CONSTANTS$AIR_THERMAL_CONDUCTIVITY
-  hc_globe <- Nu * TWL_CONSTANTS$AIR_THERMAL_CONDUCTIVITY / GLOBE_DIAMETER
+  hc_globe <- .globe_convection_coef(wind_speed)
 
   # Direct beam on sphere (projected area / surface area = 0.25), from the
   # direct-normal irradiance recovered from the horizontal direct radiation
