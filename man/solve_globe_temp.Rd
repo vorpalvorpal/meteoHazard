@@ -10,8 +10,9 @@ solve_globe_temp(
   direct_solar,
   diffuse_solar,
   zenith,
-  albedo = 0.12,
-  index = NULL
+  albedo = NULL,
+  index = NULL,
+  surface = ground_surface()
 )
 }
 \arguments{
@@ -19,15 +20,18 @@ solve_globe_temp(
 
 \item{wind_speed}{Wind speed in m/s.}
 
-\item{direct_solar}{Direct beam solar radiation in W/m^2.}
+\item{direct_solar}{Direct radiation on a horizontal plane in W/m^2.}
 
 \item{diffuse_solar}{Diffuse sky solar radiation in W/m^2.}
 
 \item{zenith}{Solar zenith angle in degrees.}
 
-\item{albedo}{Ground albedo (0--1). Default 0.12.}
+\item{albedo}{Ground albedo (0--1). \code{NULL} (default) uses the albedo of
+\code{surface}; otherwise it overrides it.}
 
 \item{index}{Observation index for warnings (optional).}
+
+\item{surface}{A \code{\link[=ground_surface]{ground_surface()}} object.}
 }
 \value{
 Globe temperature in degrees Celsius.

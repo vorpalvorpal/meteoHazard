@@ -15,7 +15,8 @@ generate_twl(
   diffuse_solar = NULL,
   pressure = NULL,
   wet_bulb = NULL,
-  albedo = 0.12,
+  albedo = NULL,
+  surface = "asphalt",
   Icl = 0.6,
   icl = 0.45,
   max_core_temp = 38.2,
@@ -57,7 +58,13 @@ other, floored at 0), with one message of class
 Celsius, or \code{NULL} (the default) to estimate it from \code{temp}, \code{RH},
 \code{pressure}, \code{wind_speed}, and \code{globe_temp}.}
 
-\item{albedo}{Ground albedo (0--1). Default 0.12 for asphalt.}
+\item{albedo}{Ground albedo (0--1). \code{NULL} (default) uses the albedo of
+\code{surface}; a number overrides it.}
+
+\item{surface}{Ground surface: \code{"asphalt"} (default), \code{"bare_soil"}, or a
+\code{\link[=ground_surface]{ground_surface()}} object. Sets the albedo, emissivity and ground heat
+flux fraction used for the ground surface temperature and the globe's
+long- and short-wave exchange with the ground.}
 
 \item{Icl}{Intrinsic clothing thermal resistance in clo. Default 0.6.}
 

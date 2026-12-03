@@ -186,6 +186,20 @@ test_that("globe temperature at the reference condition matches the recorded val
   # records the implementation's own number. The tolerance (~0.05 C absolute) is
   # tight enough to catch a conductivity-class change — the 0.026 -> 0.028 switch
   # moved this value 0.74 C — while tolerating floating-point noise.
+  # Value changed from 52.132: the old code undercounted the beam (DNI*cos^2 z)
+  # and used a cool ground (Ta + 5*S/1000). Under the spec (beam 0.25*a*DNI,
+  # DNI = direct/cos z; ground from an energy balance) the value is ~59.2.
+  # Hand check (Ta 35 C = 308.15 K, T_sky 288.15 K, sigma*Tsky^4 = 391):
+  #   DNI = 900/cos15 = 932; beam = 0.25*0.95*932 = 221
+  #   diffuse = 0.5*0.95*150 = 71; S_h = 1050; reflected = 0.5*0.12*1050*0.95 = 60
+  #   shortwave absorbed ~ 352 W/m2
+  #   asphalt Ts: 0.65*(0.88*1050 + 0.95*391 - 0.95*sigma*Ts^4) = 9.5*(Ts-308)
+  #     -> Ts ~ 345 K (72 C), sigma*Ts^4 ~ 803
+  #   longwave absorbed = 0.95*(0.5*(0.95*803+0.05*391) + 0.5*391) ~ 557
+  #   total absorbed ~ 910 W/m2
+  #   at Tg = 59.2 C (332.4 K): emitted 0.95*sigma*Tg^4 ~ 657, so convection
+  #   must carry ~253 W/m2 over 24.2 K = 10.4 W/m2K; globe Nu ~ 2+0.6*Re^.5*Pr^.33
+  #   (Re ~ 1e4) ~ 55 -> h = 55*0.028/0.15 ~ 10.3. Consistent.
   tg <- solve_globe_temp(35, 1.0, 900, 150, 15, 0.12)
-  expect_equal(tg, 52.132, tolerance = 1e-3)
+  expect_equal(tg, 59.2, tolerance = 1e-3)
 })
